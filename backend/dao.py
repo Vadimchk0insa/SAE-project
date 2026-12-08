@@ -4,6 +4,7 @@ from typing import Optional, Dict, Any, List
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
+# Strict mapping of allowed API entities to PostgreSQL tables and primary keys
 ENTITY_CONFIG = {
     "patients": {"table": "patient", "pk": "id_patient"},
     "praticiens": {"table": "praticien", "pk": "id_praticien"},
@@ -25,6 +26,7 @@ def _pick_col(cols: set, candidates: List[str]) -> Optional[str]:
 class BaseDAO:
     @staticmethod
     def _get_table_columns(db: Session, table_name: str) -> set:
+        # Read actual DB schema columns to whitelist incoming JSON keys
         query = text("""
             SELECT column_name
             FROM information_schema.columns
@@ -40,6 +42,7 @@ class BaseDAO:
         pat_expr = f"p.{pat_code_col}" if pat_code_col else "NULL"
         pat_join = "LEFT JOIN patient p ON u.id_patient = p.id_patient" if pat_code_col else ""
 
+        # Parameterized query (:login) prevents SQL injection during login
         query = text(f"""
             SELECT
                 u.id_user,
@@ -59,6 +62,7 @@ class BaseDAO:
 
     @staticmethod
     def get_all_users(db: Session) -> List[dict]:
+        # Never select password_hash when listing users
         query = text("""
             SELECT id_user, login, role, id_praticien, id_patient
             FROM utilisateur
@@ -83,13 +87,15 @@ class BaseDAO:
         valid_cols = BaseDAO._get_table_columns(db, table)
 
         payload = dict(data)
+        # Hash plain password with SHA-256 before inserting a new user into DB
         if entity == "utilisateurs" and "password" in payload:
             raw_pwd = str(payload.pop("password"))
             payload["password_hash"] = hashlib.sha256(raw_pwd.encode("utf-8")).hexdigest()
 
+        # Filter keys against valid DB columns and bind values as parameters (prevents SQL injection)
         filtered = {k: v for k, v in payload.items() if k in valid_cols and k != pk}
         if not filtered:
-            raise ValueError("No valid date in BD")
+            raise ValueError("No valid data for DB insert")
 
         cols_sql = ", ".join(filtered.keys())
         vals_sql = ", ".join(f":{k}" for k in filtered.keys())
@@ -97,7 +103,7 @@ class BaseDAO:
 
         created = dict(db.execute(query, filtered).mappings().first())
         db.commit()
-        created.pop("password_hash", None)
+        created.pop("password_hash", None)  # Strip hash before returning
         return created
 
     @staticmethod
@@ -108,6 +114,7 @@ class BaseDAO:
         valid_cols = BaseDAO._get_table_columns(db, table)
 
         payload = dict(data)
+        # If admin sets a new password, store its SHA-256 hash instead of plaintext
         if entity == "utilisateurs" and payload.get("password"):
             raw_pwd = str(payload.pop("password"))
             payload["password_hash"] = hashlib.sha256(raw_pwd.encode("utf-8")).hexdigest()

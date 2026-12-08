@@ -10,6 +10,7 @@ from auth import verify_password, create_access_token, get_current_user, require
 
 app = FastAPI(title="SAE Parcours de Soins API")
 
+# Restrict CORS so only our React frontend can call the API from a browser
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -24,6 +25,7 @@ class LoginRequest(BaseModel):
     password: str
 
 
+# Output schema (DTO): filters out password_hash so it is never leaked in API responses
 class UserOut(BaseModel):
     id_user: int
     login: str
@@ -47,6 +49,7 @@ def health_check():
 @app.post("/api/auth/login", response_model=TokenResponse)
 def login(data: LoginRequest, db: Session = Depends(get_db)):
     user = BaseDAO.get_user_for_auth(db, data.login)
+    # Use a generic error message so we don't leak whether the login exists
     if not user or not verify_password(data.password, user["password_hash"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -73,6 +76,7 @@ def read_me(current_user: dict = Depends(get_current_user)):
     }
 
 
+# Authenticated endpoints: require a valid JWT (any logged-in role)
 @app.get("/api/dashboard")
 def read_dashboard(
     db: Session = Depends(get_db),
@@ -89,6 +93,7 @@ def read_appointments(
     return BaseDAO.get_all_appointments(db)
 
 
+# Admin-only endpoint (RBAC)
 @app.get("/api/users", response_model=list[UserOut])
 def read_users(
     db: Session = Depends(get_db),
@@ -97,6 +102,7 @@ def read_users(
     return BaseDAO.get_all_users(db)
 
 
+# Whitelist check to prevent access to arbitrary tables
 def _validate_entity(entity: str):
     if entity not in ENTITY_CONFIG:
         raise HTTPException(status_code=404, detail=f"Entité inconnue: {entity}")
@@ -109,11 +115,13 @@ def list_entity(
     current_user: dict = Depends(get_current_user),
 ):
     _validate_entity(entity)
+    # Extra check: only ADMIN can list user accounts
     if entity == "utilisateurs" and current_user.get("role") != "ADMIN":
         raise HTTPException(status_code=403, detail="Accès réservé aux administrateurs")
     return BaseDAO.get_rows(db, entity)
 
 
+# Write operations (Create / Update / Delete) are restricted to ADMIN role
 @app.post("/api/{entity}")
 def create_entity(
     entity: str,
