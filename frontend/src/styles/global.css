@@ -1,0 +1,141 @@
+/* ===== Global style ===== */
+:root {
+  --bg-app: #F8FAFC;
+  --bg-white: #FFFFFF;
+  --bg-grey: #F1F5F9;
+
+  --primary: #0EA5A4;
+  --primary-hover: #0D9488;
+  --primary-soft: #F0FDFA;
+  --primary-border: #99F6E4;
+
+  --text: #0F172A;
+  --text-grey: #475569;
+  --text-light: #64748B;
+
+  --border: #E2E8F0;
+
+  --green-bg: #DCFCE7;
+  --green-text: #15803D;
+  --orange-bg: #FEF3C7;
+  --orange-text: #B45309;
+  --red-bg: #FEE2E2;
+  --red-text: #B91C1C;
+
+  --radius: 8px;
+}
+
+/* ===== Reset ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-app);
+  color: var(--text);
+}
+button { font-family: inherit; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-secondary { background: white; color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--bg-grey); }
+.btn-full { width: 100%; }
+
+/* ===== Form fields ===== */
+.label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.input:focus { outline: none; border-color: var(--primary); }
+
+/* ===== Badge ===== */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-green  { background: var(--green-bg);  color: var(--green-text); }
+.badge-orange { background: var(--orange-bg); color: var(--orange-text); }
+.badge-red    { background: var(--red-bg);    color: var(--red-text); }
+.badge-role {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+/* ===== Table ===== */
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-light);
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border);
+}
+.table td {
+  padding: 13px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.table tr:last-child td { border-bottom: none; }
+
+/* ===== Logo ===== */
+.logo-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-box-big { width: 44px; height: 44px; }
+
+/* ===== Red error message ===== */
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius);
+  color: var(--red-text);
+  font-size: 13px;
+  font-weight: 500;
+}
