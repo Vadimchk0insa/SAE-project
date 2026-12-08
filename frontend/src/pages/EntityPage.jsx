@@ -111,10 +111,11 @@ function EntityContent({ entity }) {
     // ----- how to show one cell of the table -----
     function renderCell(column, row) {
         const value = row[column.key]
+        if (value === null || value === undefined || value === '') return '—'
         if (column.type === 'bold') return <span className="bold">{value}</span>
         if (column.type === 'yesno') return value ? <span className="yes">Oui</span> : <span className="no">Non</span>
         if (column.type === 'status') return <StatusBadge statut={value} />
-        if (column.type === 'datetime') return value.replace('T', ' ')
+        if (column.type === 'datetime') return String(value).replace('T', ' ')
         return value
     }
 
@@ -209,14 +210,14 @@ function EntityContent({ entity }) {
                                     <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody key={`${entity}-${currentPage}`}>
                                 {visibleRows.length === 0 && (
                                     <tr>
                                         <td className="empty-row" colSpan={config.columns.length + 1}>Aucun résultat</td>
                                     </tr>
                                 )}
                                 {visibleRows.map((row) => (
-                                    <tr key={row.id}>
+                                    <tr key={`${currentPage}-${row.id}`}>
                                         {config.columns.map((column) => (
                                             <td key={column.key}>{renderCell(column, row)}</td>
                                         ))}

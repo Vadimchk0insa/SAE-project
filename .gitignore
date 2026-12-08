@@ -7,3 +7,10 @@ __pycache__/
 .idea/
 *.rar
 *.zip
+
+# Python & Backend
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
