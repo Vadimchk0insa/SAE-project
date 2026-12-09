@@ -92,6 +92,17 @@ def read_appointments(
 ):
     return BaseDAO.get_all_appointments(db)
 
+@app.post("/api/rendez-vous")
+def create_appointment(
+    payload: Dict[str, Any],
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(require_roles("ADMIN", "PRATICIEN")),
+):
+    try:
+        return BaseDAO.create_appointment(db, payload, current_user)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 # Admin-only endpoint (RBAC)
 @app.get("/api/users", response_model=list[UserOut])

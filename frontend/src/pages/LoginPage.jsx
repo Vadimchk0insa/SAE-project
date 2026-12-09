@@ -90,7 +90,7 @@ export default function LoginPage() {
             {/* DELETE DELETE DELETE */}
             {import.meta.env.DEV && (
                 <p className="login-test-accounts">
-                    Test : admin / hash_admin_123 - prat01 / hash_prat_01
+                    Test : admin / hash_admin_123 - dr_test /test - prat01 / hash_prat_01
                 </p>
             )}
         </div>
