@@ -6,7 +6,7 @@ import { ROLE_HOME } from '../config/roles'
 export default function ProtectedRoute({ role }) {
     const { user } = useAuth()
 
-    // Not logged in -> go to login
+    // Not logged in => go to login
     if (!user) {
         return <Navigate to="/login" replace />
     }
@@ -14,6 +14,6 @@ export default function ProtectedRoute({ role }) {
     if (user.role !== role) {
         return <Navigate to={ROLE_HOME[user.role]} replace />
     }
-    // OK -> show the page
+    // if OK than show the page
     return <Outlet />
 }

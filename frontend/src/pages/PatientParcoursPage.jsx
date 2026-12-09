@@ -12,13 +12,14 @@ export default function PatientParcoursPage() {
 
   useEffect(() => {
     getAppointments().then((all) => {
-      // The patient sees ONLY his own appointments (user.nom = "PAT-001")
-      const mine = all.filter((a) => a.patient === user.nom)
+      // The patient sees ONLY his own appointments, matched by id (not by
+      // name, which could collide or not match the DB's display name at all).
+      const mine = all.filter((a) => a.id_patient === user.id_patient)
       // Sort by day, then by hour = order of the care path
       mine.sort((a, b) => a.day - b.day || a.hour.localeCompare(b.hour))
       setSteps(mine)
     })
-  }, [user.nom])
+  }, [user.id_patient])
 
   return (
     <>

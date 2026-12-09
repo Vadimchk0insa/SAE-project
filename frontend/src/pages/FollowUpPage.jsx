@@ -1,18 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { planFollowUp } from '../api/appointmentsApi'
+import { getRows } from '../api/entitiesApi'
 import Topbar from '../components/Topbar'
 import SlotPicker from '../components/SlotPicker'
 
-const PATIENTS = ['PAT-001', 'PAT-002', 'PAT-003', 'PAT-004', 'PAT-006', 'PAT-007']
-const TYPES = ['Consultation de suivi', 'Examen complémentaire']
+// Real types de rendez-vous that exist in `type_rdv` - keep in sync with the DB
+// (or fetch /api/type_rdv once that entity is exposed, if you add it later).
+const TYPES = ['Consultation de suivi', 'Consultation initiale', 'Imagerie IRM', 'Échographie cardiaque']
 
 // Page "Planifier un suivi" (for the praticien)
 export default function FollowUpPage() {
-  const [patient, setPatient] = useState(PATIENTS[0])
+  const [patients, setPatients] = useState([])
+  const [patient, setPatient] = useState('')
   const [type, setType] = useState(TYPES[0])
   const [date, setDate] = useState('2026-12-14')
   const [slot, setSlot] = useState('09:00 – 09:30')
   const [message, setMessage] = useState('')
+
+  // The patient list now comes from the real `patient` table instead of
+  // being hardcoded (those fake codes didn't even exist in the DB).
+  useEffect(() => {
+    getRows('patients').then((rows) => {
+      setPatients(rows)
+      if (rows.length > 0) setPatient(rows[0].code_pseudonyme)
+    })
+  }, [])
 
   async function handleSubmit() {
     setMessage(await planFollowUp({ patient, type, date, slot }))
@@ -32,7 +44,7 @@ export default function FollowUpPage() {
           <div>
             <label className="label">Patient</label>
             <select className="input" value={patient} onChange={(e) => setPatient(e.target.value)}>
-              {PATIENTS.map((p) => <option key={p} value={p}>{p}</option>)}
+              {patients.map((p) => <option key={p.id} value={p.code_pseudonyme}>{p.code_pseudonyme}</option>)}
             </select>
           </div>
 

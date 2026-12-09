@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { runPlanning, savePlanning } from '../api/planningApi'
-import { DAYS_LONG, WEEK_LABEL } from '../config/week'
+import { DAYS_LONG, WEEK_LABEL, HOURS } from '../config/week'
 import Topbar from '../components/Topbar'
 import StatusBadge from '../components/StatusBadge'
 import WeekCalendar from '../components/WeekCalendar'
 
 const DATASETS = ['small', 'medium', 'large']
 const METHODS = ['Gurobi', 'Heuristique']
-const HOURS = ['08:30', '09:30', '10:30', '14:00', '15:00']
 const RESOURCES = ['Dr Martin', 'Dr Leroy', 'Salle A1', 'Salle B2', 'IRM', 'Échographe']
 
 // The 6 weights of the objective function (from 0 to 1)

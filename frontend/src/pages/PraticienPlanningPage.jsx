@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { getAppointments } from '../api/appointmentsApi'
-import { DAYS_SHORT, DAYS_FULL, WEEK_LABEL } from '../config/week'
+import { DAYS_SHORT, DAYS_FULL, WEEK_LABEL, HOURS } from '../config/week'
 import Topbar from '../components/Topbar'
 import StatusBadge from '../components/StatusBadge'
 import WeekCalendar from '../components/WeekCalendar'
-
-const HOURS = ['08:30', '09:30', '10:30', '11:30', '14:00', '15:00']
 
 export default function PraticienPlanningPage() {
   const { user } = useAuth()
@@ -20,13 +18,14 @@ export default function PraticienPlanningPage() {
     getAppointments().then((all) => {
       setAllAppointments(all)
       // select the first appointment of this doctor
-      const first = all.find((a) => a.praticien === user.nom)
+      const first = all.find((a) => a.id_praticien === user.id_praticien)
       if (first) setSelectedId(first.id)
     })
-  }, [user.nom])
+  }, [user.id_praticien])
 
-  // The doctor sees ONLY his own appointments (user.nom = "Dr Martin")
-  const mine = allAppointments.filter((a) => a.praticien === user.nom)
+  // The doctor sees ONLY his own appointments, matched by id (not by name,
+  // which could collide or not match the DB's display name at all).
+  const mine = allAppointments.filter((a) => a.id_praticien === user.id_praticien)
   const selected = mine.find((a) => a.id === selectedId)
 
   // Step "1 / 3" and next step of the patient of the selected appointment
